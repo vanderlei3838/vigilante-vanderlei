@@ -6,7 +6,7 @@
 <title>Vigilante Vanderlei — Plantão, Ronda e Ocorrência</title>
 <meta name="description" content="Aplicativo do vigilante: turno, ronda com pontos, ocorrência com foto, botão de emergência, escala, diário de plantão e relatório.">
 <meta name="theme-color" content="#07142e">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
@@ -150,8 +150,19 @@ nav button.on svg{filter:drop-shadow(0 0 7px rgba(245,197,66,.95))}
 </div>
 </header>
 <main>
-<button class="btn btnGold" id="installBtn">⬇️ Instalar aplicativo</button>
-<div class="mut small" style="text-align:center" id="installHint">Grátis, fica com ícone na tela inicial. Não é da Play Store.</div>
+<div class="card" id="installCard" style="border:2px solid var(--gold)">
+<h2>⬇️ Instalar no celular</h2>
+<button class="btn btnGold" id="installBtn" style="font-size:20px;padding:18px">⬇️ Instalar aplicativo</button>
+<div class="mut" id="installHint" style="text-align:center;font-weight:700">Grátis, fica com ícone na tela inicial. Não é da Play Store.</div>
+<div id="installSteps" style="margin-top:12px;background:#081733;border:1px solid var(--line);border-radius:14px;padding:14px;line-height:1.55">
+<b>Se não abrir a janelinha de instalar, faz assim:</b><br>
+<b>1.</b> Abre este link no <b>Chrome</b> (se abriu dentro do WhatsApp/Facebook, toca nos três pontinhos e em <b>“Abrir no Chrome”</b>).<br>
+<b>2.</b> No Chrome, toca nos <b>três pontinhos ⋮</b> no canto de cima.<br>
+<b>3.</b> Toca em <b>“Instalar aplicativo”</b> ou <b>“Adicionar à tela inicial”</b> e confirma em <b>Instalar</b>.<br>
+<b>4.</b> O ícone <b>Vigilante</b> aparece na tela inicial do celular.
+</div>
+<a class="btn btnBlue" id="chromeBtn" href="intent://vanderlei3838.github.io/vigilante-vanderlei/?v=3#Intent;scheme=https;package=com.android.chrome;end">🌐 Abrir no Chrome para instalar</a>
+</div>
 
 <!-- INÍCIO -->
 <section class="page on" id="pg-inicio">
@@ -412,11 +423,19 @@ $('relWhats').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(
 $('wipeBtn').onclick=()=>{if(confirm('Apagar TODOS os dados do aplicativo? Não tem volta.')){localStorage.removeItem(KEY);location.reload()}};
 /* instalar */
 let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
-window.addEventListener('appinstalled',()=>{$('installBtn').textContent='✅ Aplicativo instalado';$('installHint').textContent='Pronto! Abre pelo ícone na tela inicial.'});
-if(matchMedia('(display-mode: standalone)').matches)$('installBtn').textContent='✅ Aplicativo instalado';
-$('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('Toque nos três pontinhos ⋮ do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. Se abriu dentro do WhatsApp, escolha “Abrir no Chrome” primeiro.')};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=2').catch(()=>{});
+function instalado(){$('installBtn').textContent='✅ Aplicativo instalado';$('installHint').textContent='Pronto! Abre pelo ícone Vigilante na tela inicial.';$('installSteps').style.display='none';$('chromeBtn').style.display='none'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installHint').textContent='Pronto para instalar: toca no botão amarelo aqui em cima.'});
+window.addEventListener('appinstalled',instalado);
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)instalado();
+$('installBtn').onclick=async()=>{
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){instalado();return}
+ if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r&&r.outcome==='accepted')toast('✅ Instalando… procura o ícone Vigilante na tela inicial.');else toast('Instalação cancelada. Toca de novo quando quiser.');return}
+ $('installSteps').scrollIntoView({behavior:'smooth',block:'center'});
+ $('installSteps').style.border='2px solid var(--gold)';
+ $('installHint').textContent='⚠️ Aqui dentro não instala. Segue os passos abaixo: abre no Chrome e toca em ⋮ → Instalar aplicativo.';
+ toast('⚠️ Abre no Chrome: ⋮ → Instalar aplicativo. Os passos estão na tela, não somem.');
+};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=3').catch(()=>{});
 
 /* ===== EFEITOS ESPECIAIS v2 (som só após toque) ===== */
 let actx=null;

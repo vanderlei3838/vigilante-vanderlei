@@ -6,7 +6,7 @@
 <title>Vigilante Vanderlei — Plantão, Ronda e Ocorrência</title>
 <meta name="description" content="Aplicativo do vigilante: turno, ronda com pontos, ocorrência com foto, botão de emergência, escala, diário de plantão e relatório.">
 <meta name="theme-color" content="#07142e">
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
@@ -61,11 +61,87 @@ nav button.on{color:var(--gold)}
 img.occ{width:100%;border-radius:14px;margin-top:8px}
 .empty{text-align:center;padding:20px 10px;color:var(--mut)}
 .pinDots{font-size:34px;letter-spacing:12px;text-align:center;color:var(--gold)}
+
+/* ===== EFEITOS ESPECIAIS v2 ===== */
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(700px 500px at 50% 30%,#173a7d,#03081a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s,visibility .6s}
+#splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+#splash img{width:min(72vw,330px);height:min(72vw,330px);object-fit:cover;object-position:top;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 0 10px rgba(245,197,66,.15),0 0 70px rgba(47,123,255,.8),0 30px 60px rgba(0,0,0,.7);animation:splashZoom 2.4s cubic-bezier(.16,1,.3,1) both}
+@keyframes splashZoom{from{transform:scale(1.45);filter:brightness(.4) blur(6px)}55%{filter:brightness(1.25)}to{transform:scale(1);filter:brightness(1)}}
+#splash .scan{position:absolute;left:0;right:0;height:90px;background:linear-gradient(180deg,transparent,rgba(120,200,255,.35),rgba(245,197,66,.5),transparent);animation:scanY 1.6s ease-in-out both;mix-blend-mode:screen}
+@keyframes scanY{from{top:-15%}to{top:105%}}
+#splash h2{font-size:34px;margin:22px 0 4px;letter-spacing:.04em;text-shadow:0 0 24px rgba(47,123,255,.9);animation:riseIn .8s .5s both}
+#splash .tag{color:var(--gold2);font-weight:900;letter-spacing:.28em;font-size:12px;animation:riseIn .8s .75s both}
+#splash .skip{position:absolute;bottom:34px;color:var(--mut);font-size:13px;font-weight:700;animation:riseIn .8s 1s both}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+#particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.hero{animation:kenBurns 16s ease-in-out infinite alternate}
+@keyframes kenBurns{from{transform:scale(1.02) translateY(0)}to{transform:scale(1.13) translateY(-14px)}}
+.beam{position:absolute;top:-20%;bottom:-20%;width:130px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,240,180,.28),rgba(255,255,255,.55),rgba(255,240,180,.28),transparent);transform:skewX(-18deg);filter:blur(2px);animation:beamSweep 5.5s ease-in-out infinite}
+@keyframes beamSweep{0%,18%{left:-35%}55%,100%{left:115%}}
+.heroTxt{z-index:4}.badge{box-shadow:0 0 18px rgba(245,197,66,.65);animation:badgePulse 2.4s ease-in-out infinite}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 10px rgba(245,197,66,.45)}50%{box-shadow:0 0 26px rgba(245,197,66,.95)}}
+h1{background:linear-gradient(90deg,#fff,var(--gold2),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineText 4s linear infinite}
+@keyframes shineText{to{background-position:-200% 0}}
+.card{animation:cardIn .55s cubic-bezier(.16,1,.3,1) both}
+.card:nth-of-type(2){animation-delay:.06s}.card:nth-of-type(3){animation-delay:.12s}.card:nth-of-type(4){animation-delay:.18s}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.page.on{animation:pageIn .4s cubic-bezier(.16,1,.3,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.btn{position:relative;overflow:hidden;transition:transform .12s,box-shadow .25s,filter .25s}
+.btnGold{box-shadow:0 8px 26px rgba(245,197,66,.35)}.btnBlue{box-shadow:0 8px 26px rgba(47,123,255,.4)}
+.btnGreen{box-shadow:0 8px 26px rgba(34,197,94,.35)}.btnRed{box-shadow:0 8px 26px rgba(255,59,59,.4)}
+.btn:after{content:"";position:absolute;top:0;bottom:0;width:55%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .55s}
+.btn:active{transform:scale(.965);filter:brightness(1.15)}
+.btn:active:after{left:120%}
+.panic{animation:panicPulse 1.6s ease-in-out infinite}
+@keyframes panicPulse{0%,100%{box-shadow:0 0 0 4px rgba(255,59,59,.22),0 12px 30px rgba(255,59,59,.35)}50%{box-shadow:0 0 0 12px rgba(255,59,59,.08),0 12px 44px rgba(255,59,59,.75)}}
+.avatarWrap{position:relative;flex:0 0 auto;width:82px;height:82px}
+.avatarWrap:before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),transparent 30%,var(--blue) 55%,transparent 80%,var(--gold));animation:spinRing 4s linear infinite;filter:drop-shadow(0 0 10px rgba(245,197,66,.7))}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.avatarSm{position:relative;z-index:1;width:82px;height:82px;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.045) translateY(-2px)}}
+.led{position:absolute;z-index:2;right:2px;bottom:6px;width:16px;height:16px;border-radius:50%;background:#22c55e;border:3px solid #07142e;box-shadow:0 0 12px #22c55e;animation:ledBlink 1.8s ease-in-out infinite}
+@keyframes ledBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.eq{display:none;gap:3px;align-items:flex-end;height:20px;margin:2px 0 8px}
+.eq.on{display:flex}.eq i{width:5px;border-radius:3px;background:linear-gradient(180deg,var(--gold2),var(--blue));animation:eqBounce .5s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}.eq i:nth-child(4){animation-delay:.06s}.eq i:nth-child(5){animation-delay:.3s}
+@keyframes eqBounce{from{height:5px}to{height:20px}}
+nav button{transition:color .25s,transform .2s}nav button.on{transform:translateY(-3px);text-shadow:0 0 14px rgba(245,197,66,.9)}
+nav button.on svg{filter:drop-shadow(0 0 7px rgba(245,197,66,.95))}
+.toast{box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 24px rgba(245,197,66,.55);animation:toastIn .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.item{transition:transform .25s,border-color .25s}.item.pop{animation:itemPop .45s cubic-bezier(.16,1,.3,1)}
+@keyframes itemPop{0%{transform:scale(1)}40%{transform:scale(1.035);border-color:var(--gold)}100%{transform:scale(1)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
+#seal{position:fixed;inset:0;z-index:160;display:none;align-items:center;justify-content:center;pointer-events:none}
+#seal.on{display:flex}
+#seal .stamp{border:5px solid var(--gold);color:var(--gold2);background:rgba(5,13,31,.82);border-radius:22px;padding:22px 30px;text-align:center;font-weight:1000;font-size:30px;letter-spacing:.05em;box-shadow:0 0 60px rgba(245,197,66,.65),inset 0 0 30px rgba(245,197,66,.25);animation:stampIn .55s cubic-bezier(.16,1.4,.3,1) both}
+#seal .stamp small{display:block;font-size:14px;color:#fff;letter-spacing:.22em;margin-top:6px}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}60%{opacity:1;transform:scale(.94) rotate(-4deg)}100%{transform:scale(1) rotate(-4deg)}}
+.modal.on .sheet{animation:sheetUp .4s cubic-bezier(.16,1,.3,1) both}
+@keyframes sheetUp{from{transform:translateY(70px);opacity:.4}to{transform:none;opacity:1}}
+#panicModal.on{background:rgba(20,0,0,.82);animation:strobeBg .7s steps(2) infinite}
+@keyframes strobeBg{0%{box-shadow:inset 0 0 120px rgba(255,0,0,.75)}50%{box-shadow:inset 0 0 120px rgba(0,70,255,.8)}100%{box-shadow:inset 0 0 120px rgba(255,0,0,.75)}}
+.beacon{width:78px;height:66px;border-radius:50% 50% 16px 16px/70% 70% 16px 16px;border-bottom:10px solid #1b2b4d;margin:0 auto 8px;background:radial-gradient(circle at 35% 30%,#fff,#ff6b6b 38%,#c81e1e 72%);box-shadow:0 0 45px rgba(255,59,59,.95);position:relative;animation:beaconPulse .7s ease-in-out infinite alternate}
+.beacon:before,.beacon:after{content:"";position:absolute;top:50%;width:130px;height:26px;margin-top:-13px;background:linear-gradient(90deg,transparent,rgba(255,80,80,.65),transparent);filter:blur(3px)}
+.beacon:before{right:60px;transform:rotate(18deg)}.beacon:after{left:60px;transform:rotate(-18deg)}
+@keyframes beaconPulse{from{transform:scale(.94);filter:brightness(.85)}to{transform:scale(1.08);filter:brightness(1.35)}}
+.stat b{text-shadow:0 0 16px rgba(245,197,66,.55)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<div id="splash" role="button" aria-label="Abertura do Vigilante Vanderlei">
+<div class="scan"></div>
+<img src="assets/avatar-vigilante.jpg" alt="Avatar do Vanderlei vigilante">
+<h2>🛡️ VIGILANTE VANDERLEI</h2>
+<div class="tag">SEGURANÇA • PLANTÃO • RONDA</div>
+<div class="skip">toque para entrar</div>
+</div>
+<canvas id="confetti"></canvas>
+<div id="seal"><div class="stamp" id="sealTxt">✅ RONDA CONCLUÍDA<small>REGISTRADO NO PLANTÃO</small></div></div>
 <header>
-<img class="hero" src="assets/avatar-vigilante.jpg" alt="Avatar do Vanderlei vigilante">
+<img class="hero" src="assets/avatar-vigilante.jpg" alt="Avatar do Vanderlei vigilante"><canvas id="particles"></canvas><div class="beam"></div>
 <div class="heroShade"></div>
 <div class="heroTxt">
 <span class="badge">🛡️ SEGURANÇA • PLANTÃO</span>
@@ -81,9 +157,9 @@ img.occ{width:100%;border-radius:14px;margin-top:8px}
 <section class="page on" id="pg-inicio">
 <div class="card">
 <div class="avatarRow">
-<img class="avatarSm" id="avatarSm" src="assets/avatar-vigilante.jpg" alt="Avatar">
+<div class="avatarWrap"><img class="avatarSm" id="avatarSm" src="assets/avatar-vigilante.jpg" alt="Avatar"><span class="led"></span></div>
 <div style="flex:1"><div class="bubble" id="bubble">Fala, Vanderlei! Bora assumir o posto com segurança. Toca em ouvir que eu te apresento o plantão.</div>
-<button class="btn btnBlue" id="voiceBtn">🔊 Ouvir o vigilante</button></div>
+<div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div><button class="btn btnBlue" id="voiceBtn">🔊 Ouvir o vigilante</button></div>
 </div>
 </div>
 
@@ -226,7 +302,7 @@ img.occ{width:100%;border-radius:14px;margin-top:8px}
 </main>
 
 <div class="modal" id="panicModal"><div class="sheet">
-<h2>🚨 EMERGÊNCIA</h2>
+<div class="beacon"></div><h2 style="text-align:center">🚨 EMERGÊNCIA</h2>
 <p class="mut">Mantenha a calma. Se houver risco imediato, ligue agora:</p>
 <a class="btn btnRed panic" href="tel:190">🚔 LIGAR 190 — POLÍCIA</a>
 <div class="grid2"><a class="btn btnRed" href="tel:193">🚒 193 Bombeiros</a><a class="btn btnBlue" href="tel:192">🚑 192 SAMU</a></div>
@@ -258,7 +334,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.pg
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* voz */
 let audio=null;
-function falar(src,txt){if(txt)$('bubble').textContent=txt;if(audio)audio.pause();audio=new Audio(src);$('avatarSm').classList.add('talk');audio.onended=()=>$('avatarSm').classList.remove('talk');audio.play().catch(()=>{$('avatarSm').classList.remove('talk');toast('Toque de novo para ouvir')})}
+function falar(src,txt){if(txt)$('bubble').textContent=txt;if(audio)audio.pause();audio=new Audio(src);$('avatarSm').classList.add('talk');$('eq').classList.add('on');const stopFx=()=>{$('avatarSm').classList.remove('talk');$('eq').classList.remove('on')};audio.onended=stopFx;audio.play().catch(()=>{stopFx();toast('Toque de novo para ouvir')})}
 $('voiceBtn').onclick=()=>falar('assets/voz/boas-vindas.mp3','Fala, Vanderlei! Plantão organizado, ronda registrada e ocorrência na mão. Bora assumir o posto com segurança!');
 /* turno */
 function renderTurno(){
@@ -273,8 +349,8 @@ function renderTurno(){
  $('turnosHist').innerHTML=S.turnos.length?S.turnos.slice().reverse().map(t=>`<div class="item"><b>${fmt(t.ini)}</b> até <b>${fmt(t.fim)}</b><div class="mut small">${((t.fim-t.ini)/3600000).toFixed(1)} horas de plantão</div></div>`).join(''):'<div class="empty">Nenhum turno registrado ainda.<br>Assuma o posto na tela inicial.</div>';
 }
 setInterval(()=>{if(S.turnoAberto){let s=Math.floor((Date.now()-S.turnoAberto)/1000);$('turnoTimer').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')}else $('turnoTimer').textContent='00:00:00'},1000);
-$('checkinBtn').onclick=()=>{S.turnoAberto=Date.now();save();renderTurno();toast('✅ Posto assumido às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))};
-$('checkoutBtn').onclick=()=>{if(!confirm('Passar o posto e fechar o turno?'))return;S.turnos.push({ini:S.turnoAberto,fim:Date.now()});S.turnoAberto=null;save();renderTurno();toast('🏁 Posto passado. Bom descanso, Vanderlei!')};
+$('checkinBtn').onclick=()=>{S.turnoAberto=Date.now();save();renderTurno();fxSuccess();confettiFx(70);sealFx('✅ POSTO ASSUMIDO','BOM PLANTÃO, VANDERLEI');toast('✅ Posto assumido às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))};
+$('checkoutBtn').onclick=()=>{if(!confirm('Passar o posto e fechar o turno?'))return;S.turnos.push({ini:S.turnoAberto,fim:Date.now()});S.turnoAberto=null;save();renderTurno();fxSuccess();sealFx('🏁 POSTO PASSADO','BOM DESCANSO, VANDERLEI');toast('🏁 Posto passado. Bom descanso, Vanderlei!')};
 /* ronda */
 const SUG=['Portaria','Estacionamento','Fundos do prédio','Portões e cadeados','Câmeras e iluminação','Banheiros e vestiário','Escadas e corredores','Área externa / calçada'];
 function renderPontos(){
@@ -291,8 +367,8 @@ window.addPontoNome=n=>{S.pontos.push(n);save();renderPontos()};
 window.delPonto=i=>{S.pontos.splice(i,1);save();renderPontos()};
 $('addPonto').onclick=()=>{const v=$('novoPonto').value.trim();if(!v)return toast('Escreva o nome do ponto');S.pontos.push(v);$('novoPonto').value='';save();renderPontos()};
 $('startRonda').onclick=()=>{if(!S.pontos.length)return toast('Adicione pelo menos um ponto de ronda primeiro');S.rondaAtual={ini:Date.now(),itens:S.pontos.map(n=>({nome:n,ok:false,hora:''}))};save();renderPontos();falar('assets/voz/ronda.mp3','Ronda iniciada. Confere cada ponto e marca aqui.')};
-window.marcaPonto=(i,ok)=>{S.rondaAtual.itens[i].ok=ok;S.rondaAtual.itens[i].hora=ok?new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';save();renderPontos()};
-$('finishRonda').onclick=()=>{const r=S.rondaAtual;const faltam=r.itens.filter(i=>!i.ok).length;if(faltam&&!confirm(faltam+' ponto(s) sem conferir. Concluir mesmo assim?'))return;r.fim=Date.now();S.rondas.push(r);S.rondaAtual=null;save();renderPontos();renderTurno();toast('✅ Ronda registrada!')};
+window.marcaPonto=(i,ok)=>{if(ok)fxBeep();S.rondaAtual.itens[i].ok=ok;S.rondaAtual.itens[i].hora=ok?new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';save();renderPontos()};
+$('finishRonda').onclick=()=>{const r=S.rondaAtual;const faltam=r.itens.filter(i=>!i.ok).length;if(faltam&&!confirm(faltam+' ponto(s) sem conferir. Concluir mesmo assim?'))return;r.fim=Date.now();S.rondas.push(r);S.rondaAtual=null;save();renderPontos();renderTurno();fxSuccess();confettiFx(150);sealFx('✅ RONDA CONCLUÍDA','REGISTRADO NO PLANTÃO');toast('✅ Ronda registrada!')};
 /* ocorrência */
 let occFotoData='',occGeo='';
 $('occFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,900/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);occFotoData=c.toDataURL('image/jpeg',.72);$('occPreview').src=occFotoData;$('occPreview').style.display='block'};img.src=URL.createObjectURL(f)};
@@ -302,10 +378,10 @@ function renderOcc(){
 }
 window.occDel=i=>{if(confirm('Apagar esta ocorrência?')){S.ocorrencias.splice(i,1);save();renderOcc();renderTurno()}};
 window.occWhats=i=>{const o=S.ocorrencias[i];const t=`🛡️ OCORRÊNCIA — Vigilante ${S.perfil.nome}\nTipo: ${o.tipo}\nQuando: ${fmt(o.quando)}${o.local?'\nLocal: '+o.local:''}${o.desc?'\nRelato: '+o.desc:''}${o.geo?'\nLocalização: '+o.geo:''}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
-$('occSave').onclick=()=>{const desc=$('occDesc').value.trim();if(!desc&&!$('occLocal').value.trim())return toast('Escreva o local ou o que aconteceu');S.ocorrencias.push({tipo:$('occTipo').value,local:$('occLocal').value.trim(),desc,foto:occFotoData,geo:occGeo,quando:Date.now()});save();$('occLocal').value='';$('occDesc').value='';occFotoData='';occGeo='';$('occPreview').style.display='none';$('occFoto').value='';$('occGpsInfo').textContent='Localização só quando você tocar.';renderOcc();renderTurno();toast('💾 Ocorrência salva!')};
+$('occSave').onclick=()=>{const desc=$('occDesc').value.trim();if(!desc&&!$('occLocal').value.trim())return toast('Escreva o local ou o que aconteceu');S.ocorrencias.push({tipo:$('occTipo').value,local:$('occLocal').value.trim(),desc,foto:occFotoData,geo:occGeo,quando:Date.now()});save();$('occLocal').value='';$('occDesc').value='';occFotoData='';occGeo='';$('occPreview').style.display='none';$('occFoto').value='';$('occGpsInfo').textContent='Localização só quando você tocar.';renderOcc();renderTurno();fxBeep();toast('💾 Ocorrência salva!')};
 /* emergência */
 function sirene(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.setValueAtTime(880,ctx.currentTime+d);o.frequency.linearRampToValueAtTime(1320,ctx.currentTime+d+.3);g.gain.value=.12;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.32)});if(navigator.vibrate)navigator.vibrate([300,120,300,120,500])}catch(e){}}
-$('panicBtn').onclick=()=>{sirene();falar('assets/voz/emergencia.mp3','Atenção! Emergência acionada. Mantenha a calma.');S.ocorrencias.push({tipo:'🚨 EMERGÊNCIA acionada',local:S.perfil.posto||'',desc:'Botão de emergência apertado no aplicativo.',foto:'',geo:'',quando:Date.now()});save();renderOcc();renderTurno();$('panicModal').classList.add('on')};
+$('panicBtn').onclick=()=>{const cc=$('confetti');cc.getContext('2d').clearRect(0,0,cc.width,cc.height);sirene();falar('assets/voz/emergencia.mp3','Atenção! Emergência acionada. Mantenha a calma.');S.ocorrencias.push({tipo:'🚨 EMERGÊNCIA acionada',local:S.perfil.posto||'',desc:'Botão de emergência apertado no aplicativo.',foto:'',geo:'',quando:Date.now()});save();renderOcc();renderTurno();$('panicModal').classList.add('on')};
 $('panicClose').onclick=()=>$('panicModal').classList.remove('on');
 $('panicWhats').onclick=()=>{const num=(S.perfil.central||'').replace(/\D/g,'');const send=geo=>{const t=`🚨 EMERGÊNCIA — Vigilante ${S.perfil.nome}${S.perfil.posto?' no posto '+S.perfil.posto:''}. Preciso de apoio agora.${geo?'\nMinha localização: '+geo:''}`;window.open('https://wa.me/'+(num?'55'+num:'')+'?text='+encodeURIComponent(t),'_blank')};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>send('https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),()=>send(''),{timeout:8000});else send('')};
 /* escala + diário */
@@ -340,7 +416,40 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e}
 window.addEventListener('appinstalled',()=>{$('installBtn').textContent='✅ Aplicativo instalado';$('installHint').textContent='Pronto! Abre pelo ícone na tela inicial.'});
 if(matchMedia('(display-mode: standalone)').matches)$('installBtn').textContent='✅ Aplicativo instalado';
 $('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('Toque nos três pontinhos ⋮ do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. Se abriu dentro do WhatsApp, escolha “Abrir no Chrome” primeiro.')};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=1').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=2').catch(()=>{});
+
+/* ===== EFEITOS ESPECIAIS v2 (som só após toque) ===== */
+let actx=null;
+function ac(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function tone(f,t0,dur,type,vol,slide){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,c.currentTime+t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+t0+dur);g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.1,c.currentTime+t0+.015);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.05)}catch(e){}}
+function fxBeep(){tone(1560,0,.09,'square',.045);tone(2090,.11,.12,'square',.045)} /* beep de rádio */
+function fxSuccess(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.28,'triangle',.12));tone(1568,.42,.4,'sine',.08)}
+function fxClick(){tone(880,0,.05,'triangle',.035)}
+document.addEventListener('click',e=>{const b=e.target.closest('button,.btn');if(b&&b.id!=='panicBtn')fxClick()});
+/* abertura cinematográfica */
+const splash=$('splash');
+function closeSplash(){splash.classList.add('gone');setTimeout(()=>splash.remove(),700)}
+splash.addEventListener('click',closeSplash);
+setTimeout(closeSplash,2600);
+/* partículas douradas/azuis no topo */
+(function(){const cv=$('particles'),cx=cv.getContext('2d');let W,H,ps=[];
+function size(){W=cv.width=cv.offsetWidth*devicePixelRatio;H=cv.height=cv.offsetHeight*devicePixelRatio}
+size();addEventListener('resize',size);
+for(let i=0;i<55;i++)ps.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.2,s:.12+Math.random()*.5,o:Math.random()*6.28,g:Math.random()>.45});
+(function loop(t){cx.clearRect(0,0,W,H);ps.forEach(p=>{p.y-=p.s/H*2;if(p.y<-.02){p.y=1.02;p.x=Math.random()}const tw=.45+.55*Math.abs(Math.sin(t/700+p.o));cx.beginPath();cx.arc(p.x*W+Math.sin(t/900+p.o)*8,p.y*H,p.r*devicePixelRatio,0,6.29);cx.fillStyle=p.g?`rgba(245,197,66,${.75*tw})`:`rgba(120,190,255,${.8*tw})`;cx.shadowBlur=12;cx.shadowColor=p.g?'#f5c542':'#2f7bff';cx.fill()});requestAnimationFrame(loop)})(0)})();
+/* confete */
+function confettiFx(n){const cv=$('confetti'),cx=cv.getContext('2d');cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+const cols=['#f5c542','#ffdf8a','#2f7bff','#ffffff','#22c55e'];let ps=[];
+for(let i=0;i<(n||120);i++)ps.push({x:Math.random()*cv.width,y:-30-Math.random()*cv.height*.35,w:(5+Math.random()*7)*devicePixelRatio,h:(8+Math.random()*10)*devicePixelRatio,vy:(2.2+Math.random()*3.4)*devicePixelRatio,vx:(-1.4+Math.random()*2.8)*devicePixelRatio,r:Math.random()*6.28,vr:-.16+Math.random()*.32,c:cols[i%cols.length]});
+const t0=performance.now();
+(function loop(t){cx.clearRect(0,0,cv.width,cv.height);let alive=false;
+ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(t/240+p.r)*1.6;p.r+=p.vr;if(p.y<cv.height+40)alive=true;
+cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.shadowBlur=8;cx.shadowColor=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+if(alive&&t-t0<4200)requestAnimationFrame(loop);else cx.clearRect(0,0,cv.width,cv.height)})(t0)}
+/* selo carimbado */
+let sealTimer=null;
+function sealFx(titulo,sub){$('sealTxt').innerHTML=titulo+'<small>'+sub+'</small>';const el=$('seal');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(sealTimer);sealTimer=setTimeout(()=>el.classList.remove('on'),2100)}
+
 renderTurno();renderPontos();renderOcc();renderPlantao();renderGestao();
 </script>
 </body>

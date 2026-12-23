@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vigilante Vanderlei — Plantão, Ronda e Ocorrência</title>
+<meta name="description" content="Aplicativo do vigilante: turno, ronda com pontos, ocorrência com foto, botão de emergência, escala, diário de plantão e relatório.">
+<meta name="theme-color" content="#07142e">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#050d1f;--bg2:#0a1a3a;--card:#0d2148;--card2:#10295c;--gold:#f5c542;--gold2:#ffdf8a;--blue:#2f7bff;--txt:#f4f7ff;--mut:#a9bce0;--red:#ff3b3b;--green:#22c55e;--line:rgba(245,197,66,.35)}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#173a7d,var(--bg));color:var(--txt);padding-bottom:92px}
+header{position:relative;overflow:hidden}
+.hero{width:100%;height:340px;object-fit:cover;object-position:top center;display:block}
+.heroShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,13,31,.05) 40%,rgba(5,13,31,.96))}
+.heroTxt{position:absolute;left:16px;right:16px;bottom:14px}
+.badge{display:inline-block;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#231a00;font-weight:900;padding:5px 12px;border-radius:999px;font-size:12px;letter-spacing:.08em}
+h1{margin:8px 0 2px;font-size:32px;line-height:1.05;text-shadow:0 2px 14px #000}
+.sub{color:var(--gold2);font-weight:700}
+main{max-width:560px;margin:0 auto;padding:14px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+h2{margin:0 0 10px;font-size:20px}h3{margin:14px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+.btnGold{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#231a00}
+.btnBlue{background:linear-gradient(90deg,#1d5fe0,var(--blue));color:#fff}
+.btnDark{background:#081733;color:var(--txt);border:1px solid var(--line)}
+.btnRed{background:linear-gradient(90deg,#c81e1e,var(--red));color:#fff}
+.btnGreen{background:linear-gradient(90deg,#15803d,var(--green));color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:#081733;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{font-size:24px;color:var(--gold2);display:block}
+input,select,textarea{width:100%;padding:13px;border-radius:13px;border:1px solid var(--line);background:#07142e;color:var(--txt);font-size:16px;margin:5px 0 10px}
+label{font-weight:800;font-size:14px;color:var(--gold2)}
+.bubble{background:#fff;color:#10203f;border-radius:18px;padding:13px 15px;font-weight:700;position:relative;margin:10px 0}
+.bubble:after{content:"";position:absolute;top:-9px;left:34px;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
+.avatarRow{display:flex;gap:12px;align-items:flex-start}
+.avatarSm{width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--gold)}
+.talk{animation:talk .45s ease-in-out infinite alternate}
+@keyframes talk{from{transform:translateY(0) scale(1)}to{transform:translateY(-3px) scale(1.03)}}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(6,16,38,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--mut);padding:9px 2px 8px;font-size:11px;font-weight:800;cursor:pointer}
+nav button svg{width:25px;height:25px;display:block;margin:0 auto 3px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold)}
+.page{display:none}.page.on{display:block}
+.item{background:#081733;border:1px solid rgba(255,255,255,.12);border-radius:15px;padding:12px;margin:8px 0}
+.item b{color:var(--gold2)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.small{font-size:13px}.del{background:#3a0d0d;color:#ffb4b4;border:1px solid #7f1d1d;border-radius:11px;padding:9px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.check{width:30px;height:30px;flex:0 0 30px;accent-color:var(--gold)}
+.done{opacity:.75;text-decoration:line-through}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:flex-end;z-index:90}
+.modal.on{display:flex}
+.sheet{background:var(--bg2);width:100%;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px;border-top:2px solid var(--gold)}
+.toast{position:fixed;left:16px;right:16px;bottom:104px;background:var(--gold);color:#231a00;font-weight:900;padding:14px;border-radius:15px;display:none;z-index:99;text-align:center}
+.panic{font-size:21px;padding:20px;border-radius:20px;box-shadow:0 0 0 4px rgba(255,59,59,.25),0 12px 30px rgba(255,59,59,.35)}
+img.occ{width:100%;border-radius:14px;margin-top:8px}
+.empty{text-align:center;padding:20px 10px;color:var(--mut)}
+.pinDots{font-size:34px;letter-spacing:12px;text-align:center;color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+<img class="hero" src="assets/avatar-vigilante.jpg" alt="Avatar do Vanderlei vigilante">
+<div class="heroShade"></div>
+<div class="heroTxt">
+<span class="badge">🛡️ SEGURANÇA • PLANTÃO</span>
+<h1>Vigilante Vanderlei</h1>
+<div class="sub" id="heroSub">Turno, ronda e ocorrência na mão</div>
+</div>
+</header>
+<main>
+<button class="btn btnGold" id="installBtn">⬇️ Instalar aplicativo</button>
+<div class="mut small" style="text-align:center" id="installHint">Grátis, fica com ícone na tela inicial. Não é da Play Store.</div>
+
+<!-- INÍCIO -->
+<section class="page on" id="pg-inicio">
+<div class="card">
+<div class="avatarRow">
+<img class="avatarSm" id="avatarSm" src="assets/avatar-vigilante.jpg" alt="Avatar">
+<div style="flex:1"><div class="bubble" id="bubble">Fala, Vanderlei! Bora assumir o posto com segurança. Toca em ouvir que eu te apresento o plantão.</div>
+<button class="btn btnBlue" id="voiceBtn">🔊 Ouvir o vigilante</button></div>
+</div>
+</div>
+
+<div class="card">
+<h2>⏱️ Meu turno</h2>
+<div id="turnoInfo" class="mut">Nenhum turno aberto. Toque para assumir o posto.</div>
+<div class="stat" style="margin:10px 0"><span class="mut small">TEMPO DE PLANTÃO</span><b id="turnoTimer">00:00:00</b></div>
+<button class="btn btnGreen" id="checkinBtn">✅ Assumir posto (check-in)</button>
+<button class="btn btnDark" id="checkoutBtn" style="display:none">🏁 Passar o posto (check-out)</button>
+</div>
+
+<div class="grid3">
+<div class="stat"><b id="stRondas">0</b><span class="mut small">rondas hoje</span></div>
+<div class="stat"><b id="stOcc">0</b><span class="mut small">ocorrências</span></div>
+<div class="stat"><b id="stHoras">0h</b><span class="mut small">horas no mês</span></div>
+</div>
+
+<div class="card">
+<h2>⚡ Ações rápidas</h2>
+<div class="grid2">
+<button class="btn btnBlue" onclick="go('ronda')">🔦 Iniciar ronda</button>
+<button class="btn btnGold" onclick="go('ocorrencia')">📝 Nova ocorrência</button>
+</div>
+<button class="btn btnRed panic" id="panicBtn">🚨 BOTÃO DE EMERGÊNCIA</button>
+<div class="mut small">Segure o juízo: emergência de verdade, ligue 190. O botão abre as opções e registra a ocorrência.</div>
+</div>
+
+<div class="card">
+<h2>☎️ Contatos de emergência</h2>
+<div class="grid2">
+<a class="btn btnRed" href="tel:190">🚔 Polícia 190</a>
+<a class="btn btnRed" href="tel:193">🚒 Bombeiros 193</a>
+<a class="btn btnBlue" href="tel:192">🚑 SAMU 192</a>
+<a class="btn btnBlue" href="tel:191">🛣️ PRF 191</a>
+</div>
+<div id="extraContacts"></div>
+</div>
+</section>
+
+<!-- RONDA -->
+<section class="page" id="pg-ronda">
+<div class="card">
+<h2>🔦 Ronda do posto</h2>
+<div class="mut" id="rondaInfo">Confira cada ponto e marque. Tudo fica salvo com horário.</div>
+<button class="btn btnGreen" id="startRonda">▶️ Iniciar ronda agora</button>
+<div id="pontos"></div>
+<button class="btn btnGold" id="finishRonda" style="display:none">✅ Concluir ronda</button>
+</div>
+<div class="card">
+<h2>📍 Meus pontos de ronda</h2>
+<div class="mut small">Edite do seu jeito: adicione os pontos reais do seu posto.</div>
+<div class="row"><input id="novoPonto" placeholder="Ex.: Portaria, estacionamento, fundos..."><button class="btn btnBlue" style="flex:0 0 110px" id="addPonto">Adicionar</button></div>
+<div id="pontosEdit"></div>
+<h3>Sugestões rápidas</h3>
+<div id="sugestoes"></div>
+</div>
+<div class="card"><h2>🗂️ Rondas registradas</h2><div id="rondasHist"></div></div>
+</section>
+
+<!-- OCORRÊNCIA -->
+<section class="page" id="pg-ocorrencia">
+<div class="card">
+<h2>📝 Registrar ocorrência</h2>
+<label>Tipo</label>
+<select id="occTipo"><option>Alteração no posto</option><option>Pessoa suspeita</option><option>Veículo suspeito</option><option>Alarme disparado</option><option>Porta/janela aberta</option><option>Iluminação/câmera com problema</option><option>Acidente</option><option>Briga/confusão</option><option>Furto/roubo</option><option>Outro</option></select>
+<label>Local</label><input id="occLocal" placeholder="Onde aconteceu">
+<label>O que aconteceu</label><textarea id="occDesc" rows="4" placeholder="Descreva com calma: horário, quem, o que viu, o que fez"></textarea>
+<label>Foto (câmera ou galeria)</label><input type="file" id="occFoto" accept="image/*">
+<img class="occ" id="occPreview" style="display:none" alt="Foto da ocorrência">
+<button class="btn btnDark" id="occGps">📍 Pegar minha localização</button>
+<div class="mut small" id="occGpsInfo">Localização só quando você tocar.</div>
+<button class="btn btnGold" id="occSave">💾 Salvar ocorrência</button>
+</div>
+<div class="card"><h2>🗂️ Ocorrências salvas</h2><div id="occList"></div></div>
+</section>
+
+<!-- PLANTÃO -->
+<section class="page" id="pg-plantao">
+<div class="card">
+<h2>📅 Minha escala</h2>
+<label>Dia</label><input type="date" id="escDia">
+<div class="grid2"><div><label>Entrada</label><input type="time" id="escIni"></div><div><label>Saída</label><input type="time" id="escFim"></div></div>
+<label>Posto/local</label><input id="escPosto" placeholder="Nome do posto (você escreve)">
+<button class="btn btnGold" id="escAdd">➕ Adicionar na escala</button>
+<div id="escList"></div>
+</div>
+<div class="card">
+<h2>📓 Diário de plantão</h2>
+<textarea id="diarioTxt" rows="3" placeholder="Anote o plantão: passagem de posto, recado, alteração..."></textarea>
+<button class="btn btnBlue" id="diarioAdd">💾 Salvar no diário</button>
+<div id="diarioList"></div>
+</div>
+<div class="card"><h2>⏱️ Histórico de turnos</h2><div id="turnosHist"></div></div>
+</section>
+
+<!-- GESTÃO -->
+<section class="page" id="pg-gestao">
+<div class="card" id="pinCard">
+<h2>🔐 Gestão</h2>
+<div class="mut">Relatório, perfil e ajustes ficam atrás do PIN.</div>
+<label>PIN</label><input id="pinInput" inputmode="numeric" maxlength="4" placeholder="PIN de 4 números">
+<button class="btn btnGold" id="pinEnter">Entrar na Gestão</button>
+<div class="mut small">Primeira vez: PIN 1234. Lá dentro você troca pelo seu.</div>
+</div>
+<div id="gestaoBody" style="display:none">
+<div class="card">
+<h2>📊 Relatório do plantão</h2>
+<div id="relatorio"></div>
+<button class="btn btnBlue" id="relCopy">📋 Copiar relatório</button>
+<button class="btn btnGreen" id="relWhats">💬 Enviar relatório no WhatsApp</button>
+</div>
+<div class="card">
+<h2>👤 Meu perfil</h2>
+<label>Nome</label><input id="pfNome">
+<label>Empresa</label><input id="pfEmpresa" placeholder="Você escreve (não inventamos)">
+<label>Posto</label><input id="pfPosto" placeholder="Seu posto de serviço">
+<label>WhatsApp da central/supervisor</label><input id="pfCentral" placeholder="Ex.: 14 99999-9999">
+<button class="btn btnGold" id="pfSave">💾 Salvar perfil</button>
+</div>
+<div class="card">
+<h2>☎️ Contato útil extra</h2>
+<label>Nome</label><input id="ctNome" placeholder="Ex.: Central, supervisor">
+<label>Telefone</label><input id="ctTel" placeholder="Ex.: 14 99999-9999">
+<button class="btn btnBlue" id="ctAdd">➕ Adicionar contato</button>
+<div id="ctList"></div>
+</div>
+<div class="card">
+<h2>🔐 Trocar PIN</h2>
+<label>Novo PIN (4 números)</label><input id="pinNew" inputmode="numeric" maxlength="4">
+<button class="btn btnDark" id="pinChange">Trocar PIN</button>
+<button class="btn btnDark" id="gestaoLock">🔒 Fechar Gestão</button>
+</div>
+<div class="card">
+<h2>🗄️ Meus dados</h2>
+<div class="mut small">Tudo fica salvo neste celular. Apagar limpa turno, rondas, ocorrências, escala e diário.</div>
+<button class="btn btnRed" id="wipeBtn">🗑️ Apagar todos os dados</button>
+</div>
+</div>
+</section>
+</main>
+
+<div class="modal" id="panicModal"><div class="sheet">
+<h2>🚨 EMERGÊNCIA</h2>
+<p class="mut">Mantenha a calma. Se houver risco imediato, ligue agora:</p>
+<a class="btn btnRed panic" href="tel:190">🚔 LIGAR 190 — POLÍCIA</a>
+<div class="grid2"><a class="btn btnRed" href="tel:193">🚒 193 Bombeiros</a><a class="btn btnBlue" href="tel:192">🚑 192 SAMU</a></div>
+<button class="btn btnGold" id="panicWhats">💬 Avisar central no WhatsApp com localização</button>
+<button class="btn btnDark" id="panicClose">Fechar</button>
+<div class="mut small">A emergência já foi registrada nas ocorrências com horário.</div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+<button data-pg="inicio" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Início</button>
+<button data-pg="ronda"><svg viewBox="0 0 24 24"><path d="M9 2h6l1 5H8z"/><path d="M8 7h8v4H8zM10 11h4v9a2 2 0 0 1-4 0z"/></svg>Ronda</button>
+<button data-pg="ocorrencia"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6"/></svg>Ocorrência</button>
+<button data-pg="plantao"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plantão</button>
+<button data-pg="gestao"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Gestão</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='vigilante_vanderlei_v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{pin:'1234',perfil:{nome:'Vanderlei',empresa:'',posto:'',central:''},turnoAberto:null,turnos:[],pontos:[],rondaAtual:null,rondas:[],ocorrencias:[],escala:[],diario:[],contatos:[]};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const fmt=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const hoje=()=>new Date().toDateString();
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('pg-'+p).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===p));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.pg));
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* voz */
+let audio=null;
+function falar(src,txt){if(txt)$('bubble').textContent=txt;if(audio)audio.pause();audio=new Audio(src);$('avatarSm').classList.add('talk');audio.onended=()=>$('avatarSm').classList.remove('talk');audio.play().catch(()=>{$('avatarSm').classList.remove('talk');toast('Toque de novo para ouvir')})}
+$('voiceBtn').onclick=()=>falar('assets/voz/boas-vindas.mp3','Fala, Vanderlei! Plantão organizado, ronda registrada e ocorrência na mão. Bora assumir o posto com segurança!');
+/* turno */
+function renderTurno(){
+ const aberto=!!S.turnoAberto;
+ $('checkinBtn').style.display=aberto?'none':'block';$('checkoutBtn').style.display=aberto?'block':'none';
+ $('turnoInfo').textContent=aberto?('Em plantão desde '+fmt(S.turnoAberto)+(S.perfil.posto?' • '+S.perfil.posto:'')):'Nenhum turno aberto. Toque para assumir o posto.';
+ $('heroSub').textContent=aberto?'🟢 Em plantão — posto assumido':'Turno, ronda e ocorrência na mão';
+ $('stRondas').textContent=S.rondas.filter(r=>new Date(r.fim).toDateString()===hoje()).length;
+ $('stOcc').textContent=S.ocorrencias.length;
+ const mes=new Date().getMonth();let ms=S.turnos.filter(t=>new Date(t.ini).getMonth()===mes).reduce((a,t)=>a+(t.fim-t.ini),0);if(S.turnoAberto)ms+=Date.now()-S.turnoAberto;
+ $('stHoras').textContent=Math.floor(ms/3600000)+'h';
+ $('turnosHist').innerHTML=S.turnos.length?S.turnos.slice().reverse().map(t=>`<div class="item"><b>${fmt(t.ini)}</b> até <b>${fmt(t.fim)}</b><div class="mut small">${((t.fim-t.ini)/3600000).toFixed(1)} horas de plantão</div></div>`).join(''):'<div class="empty">Nenhum turno registrado ainda.<br>Assuma o posto na tela inicial.</div>';
+}
+setInterval(()=>{if(S.turnoAberto){let s=Math.floor((Date.now()-S.turnoAberto)/1000);$('turnoTimer').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')}else $('turnoTimer').textContent='00:00:00'},1000);
+$('checkinBtn').onclick=()=>{S.turnoAberto=Date.now();save();renderTurno();toast('✅ Posto assumido às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))};
+$('checkoutBtn').onclick=()=>{if(!confirm('Passar o posto e fechar o turno?'))return;S.turnos.push({ini:S.turnoAberto,fim:Date.now()});S.turnoAberto=null;save();renderTurno();toast('🏁 Posto passado. Bom descanso, Vanderlei!')};
+/* ronda */
+const SUG=['Portaria','Estacionamento','Fundos do prédio','Portões e cadeados','Câmeras e iluminação','Banheiros e vestiário','Escadas e corredores','Área externa / calçada'];
+function renderPontos(){
+ $('pontosEdit').innerHTML=S.pontos.length?S.pontos.map((p,i)=>`<div class="item row"><span><b>${esc(p)}</b></span><button class="del" onclick="delPonto(${i})">Apagar</button></div>`).join(''):'<div class="empty">Nenhum ponto ainda. Adicione os pontos do seu posto ou toque nas sugestões.</div>';
+ $('sugestoes').innerHTML=SUG.filter(s=>!S.pontos.includes(s)).map(s=>`<button class="btn btnDark" onclick="addPontoNome('${s}')">➕ ${s}</button>`).join('')||'<div class="mut small">Todas as sugestões já estão na sua ronda.</div>';
+ const r=S.rondaAtual;
+ $('startRonda').style.display=r?'none':'block';$('finishRonda').style.display=r?'block':'none';
+ if(r){$('rondaInfo').textContent='Ronda em andamento desde '+fmt(r.ini)+' — marque cada ponto conferido.';
+  $('pontos').innerHTML=r.itens.map((it,i)=>`<div class="item row"><input type="checkbox" class="check" ${it.ok?'checked':''} onchange="marcaPonto(${i},this.checked)"><span class="${it.ok?'done':''}"><b>${esc(it.nome)}</b>${it.hora?`<div class="mut small">Conferido às ${it.hora}</div>`:''}</span></div>`).join('');
+ }else{$('rondaInfo').textContent='Confira cada ponto e marque. Tudo fica salvo com horário.';$('pontos').innerHTML=''}
+ $('rondasHist').innerHTML=S.rondas.length?S.rondas.slice().reverse().map(r=>`<div class="item"><b>${fmt(r.ini)}</b> → ${fmt(r.fim)}<div class="mut small">${r.itens.filter(i=>i.ok).length}/${r.itens.length} pontos conferidos: ${r.itens.map(i=>(i.ok?'✅':'⚠️')+' '+esc(i.nome)).join(' • ')}</div></div>`).join(''):'<div class="empty">Nenhuma ronda registrada ainda.</div>';
+}
+window.addPontoNome=n=>{S.pontos.push(n);save();renderPontos()};
+window.delPonto=i=>{S.pontos.splice(i,1);save();renderPontos()};
+$('addPonto').onclick=()=>{const v=$('novoPonto').value.trim();if(!v)return toast('Escreva o nome do ponto');S.pontos.push(v);$('novoPonto').value='';save();renderPontos()};
+$('startRonda').onclick=()=>{if(!S.pontos.length)return toast('Adicione pelo menos um ponto de ronda primeiro');S.rondaAtual={ini:Date.now(),itens:S.pontos.map(n=>({nome:n,ok:false,hora:''}))};save();renderPontos();falar('assets/voz/ronda.mp3','Ronda iniciada. Confere cada ponto e marca aqui.')};
+window.marcaPonto=(i,ok)=>{S.rondaAtual.itens[i].ok=ok;S.rondaAtual.itens[i].hora=ok?new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';save();renderPontos()};
+$('finishRonda').onclick=()=>{const r=S.rondaAtual;const faltam=r.itens.filter(i=>!i.ok).length;if(faltam&&!confirm(faltam+' ponto(s) sem conferir. Concluir mesmo assim?'))return;r.fim=Date.now();S.rondas.push(r);S.rondaAtual=null;save();renderPontos();renderTurno();toast('✅ Ronda registrada!')};
+/* ocorrência */
+let occFotoData='',occGeo='';
+$('occFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,900/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);occFotoData=c.toDataURL('image/jpeg',.72);$('occPreview').src=occFotoData;$('occPreview').style.display='block'};img.src=URL.createObjectURL(f)};
+$('occGps').onclick=()=>{$('occGpsInfo').textContent='Pegando localização...';navigator.geolocation.getCurrentPosition(p=>{occGeo='https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;$('occGpsInfo').innerHTML='📍 Localização pronta: <a style="color:var(--gold2)" href="'+occGeo+'" target="_blank">ver no mapa</a>'},()=>{$('occGpsInfo').textContent='Não consegui pegar. Verifique se a localização do celular está ligada e toque de novo.'},{timeout:12000})};
+function renderOcc(){
+ $('occList').innerHTML=S.ocorrencias.length?S.ocorrencias.slice().reverse().map((o,ri)=>{const i=S.ocorrencias.length-1-ri;return `<div class="item"><b>${esc(o.tipo)}</b> <span class="mut small">${fmt(o.quando)}</span>${o.local?`<div>📍 ${esc(o.local)}</div>`:''}${o.desc?`<div class="mut">${esc(o.desc)}</div>`:''}${o.geo?`<div><a style="color:var(--gold2)" href="${o.geo}" target="_blank">Ver localização no mapa</a></div>`:''}${o.foto?`<img class="occ" src="${o.foto}">`:''}<div class="row" style="margin-top:8px"><button class="btn btnGreen" onclick="occWhats(${i})">💬 Enviar no WhatsApp</button><button class="del" onclick="occDel(${i})">Apagar</button></div></div>`}).join(''):'<div class="empty">Nenhuma ocorrência registrada.<br>Plantão tranquilo é plantão bom. 🙏</div>';
+}
+window.occDel=i=>{if(confirm('Apagar esta ocorrência?')){S.ocorrencias.splice(i,1);save();renderOcc();renderTurno()}};
+window.occWhats=i=>{const o=S.ocorrencias[i];const t=`🛡️ OCORRÊNCIA — Vigilante ${S.perfil.nome}\nTipo: ${o.tipo}\nQuando: ${fmt(o.quando)}${o.local?'\nLocal: '+o.local:''}${o.desc?'\nRelato: '+o.desc:''}${o.geo?'\nLocalização: '+o.geo:''}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+$('occSave').onclick=()=>{const desc=$('occDesc').value.trim();if(!desc&&!$('occLocal').value.trim())return toast('Escreva o local ou o que aconteceu');S.ocorrencias.push({tipo:$('occTipo').value,local:$('occLocal').value.trim(),desc,foto:occFotoData,geo:occGeo,quando:Date.now()});save();$('occLocal').value='';$('occDesc').value='';occFotoData='';occGeo='';$('occPreview').style.display='none';$('occFoto').value='';$('occGpsInfo').textContent='Localização só quando você tocar.';renderOcc();renderTurno();toast('💾 Ocorrência salva!')};
+/* emergência */
+function sirene(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.setValueAtTime(880,ctx.currentTime+d);o.frequency.linearRampToValueAtTime(1320,ctx.currentTime+d+.3);g.gain.value=.12;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.32)});if(navigator.vibrate)navigator.vibrate([300,120,300,120,500])}catch(e){}}
+$('panicBtn').onclick=()=>{sirene();falar('assets/voz/emergencia.mp3','Atenção! Emergência acionada. Mantenha a calma.');S.ocorrencias.push({tipo:'🚨 EMERGÊNCIA acionada',local:S.perfil.posto||'',desc:'Botão de emergência apertado no aplicativo.',foto:'',geo:'',quando:Date.now()});save();renderOcc();renderTurno();$('panicModal').classList.add('on')};
+$('panicClose').onclick=()=>$('panicModal').classList.remove('on');
+$('panicWhats').onclick=()=>{const num=(S.perfil.central||'').replace(/\D/g,'');const send=geo=>{const t=`🚨 EMERGÊNCIA — Vigilante ${S.perfil.nome}${S.perfil.posto?' no posto '+S.perfil.posto:''}. Preciso de apoio agora.${geo?'\nMinha localização: '+geo:''}`;window.open('https://wa.me/'+(num?'55'+num:'')+'?text='+encodeURIComponent(t),'_blank')};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>send('https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),()=>send(''),{timeout:8000});else send('')};
+/* escala + diário */
+function renderPlantao(){
+ $('escList').innerHTML=S.escala.length?S.escala.slice().sort((a,b)=>a.dia<b.dia?-1:1).map((e)=>{const i=S.escala.indexOf(e);return `<div class="item row"><span><b>${new Date(e.dia+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}</b> ${e.ini||''} às ${e.fim||''}${e.posto?`<div class="mut small">📍 ${esc(e.posto)}</div>`:''}</span><button class="del" onclick="escDel(${i})">Apagar</button></div>`}).join(''):'<div class="empty">Nenhuma escala lançada ainda.</div>';
+ $('diarioList').innerHTML=S.diario.length?S.diario.slice().reverse().map((d,ri)=>{const i=S.diario.length-1-ri;return `<div class="item"><b>${fmt(d.quando)}</b><div class="mut">${esc(d.txt)}</div><button class="del" onclick="diarioDel(${i})">Apagar</button></div>`}).join(''):'<div class="empty">Diário vazio. Anote a passagem de posto aqui.</div>';
+}
+window.escDel=i=>{S.escala.splice(i,1);save();renderPlantao()};
+window.diarioDel=i=>{S.diario.splice(i,1);save();renderPlantao()};
+$('escAdd').onclick=()=>{if(!$('escDia').value)return toast('Escolha o dia da escala');S.escala.push({dia:$('escDia').value,ini:$('escIni').value,fim:$('escFim').value,posto:$('escPosto').value.trim()});save();renderPlantao();toast('📅 Escala salva!')};
+$('diarioAdd').onclick=()=>{const t=$('diarioTxt').value.trim();if(!t)return toast('Escreva a anotação');S.diario.push({txt:t,quando:Date.now()});$('diarioTxt').value='';save();renderPlantao();toast('📓 Salvo no diário!')};
+/* gestão */
+function relatorioTxt(){const mes=new Date().getMonth();const turnos=S.turnos.filter(t=>new Date(t.ini).getMonth()===mes);const horas=turnos.reduce((a,t)=>a+(t.fim-t.ini),0)/3600000;return `🛡️ RELATÓRIO DO VIGILANTE ${S.perfil.nome}${S.perfil.empresa?'\nEmpresa: '+S.perfil.empresa:''}${S.perfil.posto?'\nPosto: '+S.perfil.posto:''}\nTurnos no mês: ${turnos.length} (${horas.toFixed(1)}h)\nRondas registradas: ${S.rondas.length}\nOcorrências: ${S.ocorrencias.length}\nÚltimas ocorrências:\n`+(S.ocorrencias.slice(-5).map(o=>'• '+fmt(o.quando)+' — '+o.tipo+(o.local?' ('+o.local+')':'')).join('\n')||'• Nenhuma')}
+function renderGestao(){
+ $('relatorio').innerHTML='<div class="item" style="white-space:pre-line">'+esc(relatorioTxt())+'</div>';
+ $('pfNome').value=S.perfil.nome;$('pfEmpresa').value=S.perfil.empresa;$('pfPosto').value=S.perfil.posto;$('pfCentral').value=S.perfil.central;
+ $('ctList').innerHTML=S.contatos.map((c,i)=>`<div class="item row"><span><b>${esc(c.nome)}</b><div class="mut small">${esc(c.tel)}</div></span><button class="del" onclick="ctDel(${i})">Apagar</button></div>`).join('');
+ $('extraContacts').innerHTML=S.contatos.map(c=>`<a class="btn btnDark" href="tel:${c.tel.replace(/\D/g,'')}">☎️ ${esc(c.nome)} — ${esc(c.tel)}</a>`).join('');
+}
+window.ctDel=i=>{S.contatos.splice(i,1);save();renderGestao()};
+$('pinEnter').onclick=()=>{if($('pinInput').value===S.pin){$('pinCard').style.display='none';$('gestaoBody').style.display='block';renderGestao()}else toast('PIN errado. Primeira vez é 1234.')};
+$('gestaoLock').onclick=()=>{$('pinCard').style.display='block';$('gestaoBody').style.display='none';$('pinInput').value=''};
+$('pinChange').onclick=()=>{const v=$('pinNew').value.trim();if(!/^\d{4}$/.test(v))return toast('PIN precisa ter 4 números');S.pin=v;save();$('pinNew').value='';toast('🔐 PIN trocado! Guarde bem.')};
+$('pfSave').onclick=()=>{S.perfil={nome:$('pfNome').value.trim()||'Vanderlei',empresa:$('pfEmpresa').value.trim(),posto:$('pfPosto').value.trim(),central:$('pfCentral').value.trim()};save();renderGestao();renderTurno();toast('👤 Perfil salvo!')};
+$('ctAdd').onclick=()=>{if(!$('ctNome').value.trim()||!$('ctTel').value.trim())return toast('Escreva nome e telefone');S.contatos.push({nome:$('ctNome').value.trim(),tel:$('ctTel').value.trim()});$('ctNome').value='';$('ctTel').value='';save();renderGestao();toast('☎️ Contato adicionado!')};
+$('relCopy').onclick=async()=>{try{await navigator.clipboard.writeText(relatorioTxt());toast('📋 Relatório copiado!')}catch(e){toast('Não consegui copiar aqui, usa o WhatsApp')}};
+$('relWhats').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(relatorioTxt()),'_blank');
+$('wipeBtn').onclick=()=>{if(confirm('Apagar TODOS os dados do aplicativo? Não tem volta.')){localStorage.removeItem(KEY);location.reload()}};
+/* instalar */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+window.addEventListener('appinstalled',()=>{$('installBtn').textContent='✅ Aplicativo instalado';$('installHint').textContent='Pronto! Abre pelo ícone na tela inicial.'});
+if(matchMedia('(display-mode: standalone)').matches)$('installBtn').textContent='✅ Aplicativo instalado';
+$('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('Toque nos três pontinhos ⋮ do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. Se abriu dentro do WhatsApp, escolha “Abrir no Chrome” primeiro.')};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=1').catch(()=>{});
+renderTurno();renderPontos();renderOcc();renderPlantao();renderGestao();
+</script>
+</body>
+</html>
